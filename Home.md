@@ -1,0 +1,5 @@
+# What is Anno4j?
+
+Anno4j is a Java RDF library to easily cope with annotations conform to the Web Annotation Data Model / Open Annotation Data Model. The library provides an extensible way to create annotations while supporting bundles of pre-defined RDF class interfaces. Annotations are automatically persisted on (locally or remotely) connected [SPARQL (SPARQL Protocol and RDF Query Language)](http://www.w3.org/TR/sparql11-overview/) endpoints without having to issue any kind of SPARQL query. Besides the creation of annotations, Anno4j also provides an easy-to-use query API based on the path-based query language [LDPath](http://marmotta.apache.org/ldpath/).
+
+The Web Annotation Data Model / Open Annotation Data Model specification describes a structured model and format to enable (web) annotations to be shared and reused across different hardware and software platforms. The model is based on [RDF (Resource Description Framework)](http://www.w3.org/TR/rdf11-primer/), the de-facto-standard model for publishing and interlinking data over the Web.
