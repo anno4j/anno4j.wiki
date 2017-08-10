@@ -43,7 +43,7 @@ public interface Book extends ResourceObject {
     void setAuthors(Set<Person> authors);
 }
 
-{
+public abstract class BookSupport extends ResourceObjectSupport implements Book {
     @Iri("http://example.de/has_author")
     protected Set<Person> authors;
 
