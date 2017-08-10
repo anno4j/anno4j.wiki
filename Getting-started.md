@@ -1,6 +1,4 @@
-# Getting started
-
-This page describes how you can add Anno4j to your project and create your first annotations.
+This article describes how to add Anno4j to your project and create your first annotations.
 
 ## Installation
 
