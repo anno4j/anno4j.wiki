@@ -1,4 +1,4 @@
-You can validate whether the objects you created and manipulated comply to the RDFS/OWL schema present in the triple-store using a `ValidatedTransaction`.
+You can validate whether the objects you created and manipulated comply to the RDFS/OWL schema present in the triple-store using a `ValidatedTransaction`. The validation service is independent of Anno4js [schema annotations](Schema+Annotations) and thus can be used with any repository containing RDFS/OWL Lite information.
 The [transaction](Transactions) checks at commit time whether the resulting state complies to the schema.
 In case of a violation the transaction is rolled back and thus the database is never in an inconsistent state.
 Such a transaction can be created by calling `createValidatedTransaction()` on your `Anno4j` object and can be used like normal transactions (see article on [Transactions](Transactions)). 
