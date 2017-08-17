@@ -214,3 +214,17 @@ Thus if you experience ambiguous names in the generated source code, please try 
 OntGenerationConfig config = new OntGenerationConfig();
 config.setFileOrFragmentAmbiguityChecking(true);
 ```
+
+### Pre-building entity proxies
+Anno4j uses [Javassist](http://jboss-javassist.github.io/javassist/) internally for generating bytecode for the objects used in background - the entity proxies. The checks and analyzing done while implementing these proxies is not an issue for smaller use cases. But if you use larger inheritance structures in your ontology this may lead to bad performance.
+For these cases Anno4j provides a command line utility for generating the proxies once before deployment and use them later as a library. This way larger ontologies can be used in production without any impact on performance. 
+
+```
+$ proxy-compile-tool -i ./source -o ./output -cp anno4j-core-jar-with-dependencies.jar
+```
+The above example will compile all `.java` files in the `source` directory, implement the proxies and put two libraries in `output` that can be used for deployment:
+- `ontology.jar`: The compiled classes that were found in the input.
+- `proxies.jar`: Contains the proxies that are needed when using the `@Iri` annotated classes in the input.
+
+The jar provided with `-cp` contains Anno4j (which is needed for compilation) and can be created with the `assembly:single` goal of `anno4j-core`.
+Which classes are compiled can be controlled by providing a regex with the `--pattern`
