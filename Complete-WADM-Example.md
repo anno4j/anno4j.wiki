@@ -1,5 +1,3 @@
-## Complete Running WADM Example
-
 The following will guide through an exemplary process of producing a whole annotation from scratch. The exemplary annotation that is
 used is conform to the [complete example](http://www.w3.org/TR/2014/WD-annotation-model-20141211/#complete-example) that
 is shown at the end of an older version of the [Web Annotation Data Model specification](http://www.w3.org/TR/annotation-model/). We adopted some of the values to newer namings, although most of the old ones are still supported as deprecated methods.
