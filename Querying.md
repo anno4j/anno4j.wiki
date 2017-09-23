@@ -70,3 +70,108 @@ After registering an own namespace *ex*, the query would select and return all t
 - ... are of the type *ExampleBody*,
 - ... are associated with an Annotation node (backwards edge indcated by *^oa:hasBody*), that was modified at the exact date of "2016-01-28T12:00:00Z", and
 - ... have a confidence value assigned (relationship *ex:confidence*), that is higher 0.5.
+
+# LDPath restrictions
+
+The following selectors are supported for LDPath:
+ 
+**Property Selections**
+
+A path definition selecting the value of a property. Either a URI enclosed in <> or a namespace prefix and a local name separated by :
+
+    <URI> | PREFIX:LOCAL
+
+
+**Path Traversal**
+
+Traverse a path by following several edges in the RDF graph. Each step is separated by a /.
+
+    PATH / PATH
+
+**Unions**
+
+Several alternative paths can be merged by using a union | between path elements
+
+    PATH | PATH
+
+**Groupings**
+
+Path expressions can be grouped to change precedence or to improve readability by including them in braces:
+
+    ( PATH )
+
+**Value Testing**
+
+The values of selections can be tested and filtered by adding test conditions in square brackets [] after a path selection:
+
+    PATH [TEST]
+
+The current version of Anno4j supports the following value tests:
+ 
+***is-a Test***. 
+
+Tests for a specific rdf:value.
+
+    PATH[is-a VALUE]
+
+***Literal language Test***
+
+Literal language tests allow to select literal values of only the specified language. They can be expressed by @ followed 
+by the ISO language tag or the special value none to select literals without language definition: `@LANGUAGE`, 
+where LANGUAGE is the ISO language tag.
+
+    "rdfs:label[@de]"
+    
+***Literal Type Test***
+
+Literal type tests allow to select only literals of a specified type, e.g. to ensure that only decimal values are indexed: `^^TYPE`, 
+where TYPE is the XML Schema type to select.
+
+    "rdf:value[^^xsd:decimal]"
+    
+***Resource Path Value Tests***
+
+Resource path value tests only allow resources where a subpath selection matches a certain value condition: `PATH is VALUE`, 
+where PATH is an arbitrary path selection and VALUE is a URI, prefix:local, or literal value definition.
+
+    "foaf:interest[rdf:type is ex:Food]"
+    
+***Test Conjunction and Disjunction***
+
+Several tests can be connected using & (for conjunction/and) or | (for disjunction/or).
+
+Select all interests of type ex:Food or type ex:Drink:
+
+    "foaf:interest[rdf:type is ex:Food | rdf:type is ex:Drink]"
+
+Select all interests of type ex:Food and type ex:Drink:
+
+    "foaf:interest[rdf:type is ex:Food & rdf:type is ex:Drink]"
+    
+***Combinations of Tests***
+
+A path traversal can contain several tests.
+
+    "foaf:interest[rdf:type is ex:Food]/rdfs:label[@es]"
+    
+
+**Reverse Property Selections**
+
+This is the reverse/inverse operation of the normal Property Selection.
+
+Select all nodes connected to the current node via an incoming link, aka. go the specified link “backwards”:
+
+    ^<URI>
+
+**Recursive Selections**
+
+Recursive selection will apply an selectore recursively. 
+
+	(<SELECTOR>)*  //  zero-and-more 
+	(<SELECTOR>)+  //  one-and-more 
+
+**Intersections**
+
+The intersection of several paths can be computed by using an intersection & between path elements: `PATH & PATH`. Where PATH is an arbitrary path selector.
+
+    "foaf:interest & foaf:topic_interest"
