@@ -10,7 +10,7 @@ A SWRL rule is an implication `r := a1 ∧ a2 ∧ ... ∧ am ⇒ b1 ∧ b2 ∧ .
 - `P(x, y)` is a role atom meaning that `x` is related to `y` by property `P`
 - `b(x1, x2, ...)` is a built-in atom which are predefined [here](https://www.w3.org/Submission/SWRL/#8)
 
-If the body of a rule is empty it is considered as always true.
+If the body of a rule is empty it is considered as always true. If the head is empty the body does never hold.
 
 ## Constraints placed on SWRL rules in Anno4j
 
@@ -80,6 +80,7 @@ Per default every rule in the rule base is fired once per round. But you can ove
 ```java
 engine.setConflictResolutionStrategy(new MostSpecificStrategy());
 ```
+In normal use cases you shouldn't need to change the strategy! But if you prioritize certain rules you can adopt it.
 
 ## Writing your own Built-ins
 A lot of the predefined built-in functions are already implemented in `com.github.anno4j.schema.model.swrl.builtin`. But if you need some other built-in you can implement it.
@@ -93,6 +94,9 @@ public class SWRLBEqual extends SWRLBuiltin implements SPARQLSerializable, Compu
 
     public SWRLBEqual(List<Object> arguments) { super(arguments); }
 
+    /**
+    * Returns whether the predicate holds for the given solution (which contains bindings for all variables).
+    */
     @Override
     public boolean evaluate(Bindings bindings) {
         Object value1 = getParameterValue(0, bindings);
@@ -101,25 +105,33 @@ public class SWRLBEqual extends SWRLBuiltin implements SPARQLSerializable, Compu
         return value1.equals(value2);
     }
 
+    /**
+    * Returns an FILTER expression expressing equity, i.e. "arg1 = arg2".
+    */
     @Override
     public String asSPARQLFilterExpression() {
-        // Equity as FILTER expression: "arg1 = arg2":
+        // Translate arguments to SPARQL and construct expression:
         return getArgumentAsFilterExpression(0) + " = " + getArgumentAsFilterExpression(1);
     }
 
+    /**
+    * "Calculates" the value of a free variable by assigning y to x (if x is free) or x to y (if y is free).
+    */
     @Override
     public SolutionSet solve(Bindings bindings) throws InfiniteResultException, IllegalArgumentException, UnderDeterminedSolutionException {
-        SolutionSet solutions = new SolutionSet();
-
+        SolutionSet solutions = new SolutionSet(); // Our result set. Will contain the solution
+        // Get concrete values for x and y based on the given bindings:
         Object x = getParameterValue(0, bindings);
         Object y = getParameterValue(1, bindings);
 
-        if (getArgument(0) instanceof Variable && !(getArgument(1) instanceof Variable)) {
+        // Because of the way we've constrained SWRL rules, either x or y is still free:
+        if (getArgument(0) instanceof Variable && !(getArgument(1) instanceof Variable)) { // x is free
+            // Add a solution containing the given bindings and the additional binding for x (which is y):
             solutions.add(new Bindings(bindings, (Variable) getArgument(0), y));
         } else if (getArgument(1) instanceof Variable && !(getArgument(0) instanceof Variable)) {
-            solutions.add(new Bindings(bindings, (Variable) getArgument(1), x));
+            solutions.add(new Bindings(bindings, (Variable) getArgument(1), x)); // Add binding for y
         } else {
-            throw new UnderDeterminedSolutionException();
+            throw new UnderDeterminedSolutionException(); // More than one variable was free
         }
 
         return solutions;
