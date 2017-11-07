@@ -1,16 +1,16 @@
 # SWRL inference in Anno4j
 *(Coming in 2.5)*
 
-Anno4j comes with an inference engine for SWRL. This allows to encode expert knowledge into a set of rules and use them for automatically infer new knowledge from a RDF-graph.
+Anno4j comes with an inference engine for SWRL. This allows to encode expert knowledge into a set of rules and use them to automatically infer new knowledge from a RDF-graph.
 
 ## SWRL in a nutshell
 
-A SWRL rule is an implication `r := a1 ∧ a2 ∧ ... ∧ am ⇒ b1 ∧ b2 ∧ ... ∧ bn` where the antecedent (called body) and the consequent (called head) are both conjunctions of atoms. It can be read as "If a1 ∧ a2 ∧ ... ∧ am holds then also b1 ∧ b2 ∧ ... ∧ bn holds". The atoms are predicates which receive variables, individuals or literals as their arguments. Also all atoms must be of one of the following types:
+A SWRL rule is an implication `r := a1 ∧ a2 ∧ ... ∧ am ⇒ b1 ∧ b2 ∧ ... ∧ bn` where the antecedent (called body) and the consequent (called head) are both conjunctions of atoms. It can be read as "If `a1 ∧ a2 ∧ ... ∧ am` holds on my data then also `b1 ∧ b2 ∧ ... ∧ bn` holds". The atoms are predicates which receive variables, individuals or literals as their arguments. Also all atoms must be of one of the following types:
 - `C(x)` is a class atom meaning that `x` has the `rdf:type` `C`
 - `P(x, y)` is a role atom meaning that `x` is related to `y` by property `P`
 - `b(x1, x2, ...)` is a built-in atom which are predefined [here](https://www.w3.org/Submission/SWRL/#8)
 
-If the body of a rule is empty it is considered as always true. If the head is empty the body does never hold.
+If the body of a rule is empty it is considered always true. If the head is empty the body does never hold.
 
 ## Constraints placed on SWRL rules in Anno4j
 
@@ -27,20 +27,20 @@ A free variable `x` occurring in a built-in atom `b` is said to be computable by
 **Dependent built-in**
 A built-in `b` is dependent on `b'` if `b` has a computable variable that is computable by `b'` and not by `b`. (i.e. in precedural means `b'` needs to "compute" first such that the result can be used in `b`)
 
-Now a SWRL rule `r := a ⇒ b` is supported if:
-- `r` only used OWL Lite constructs (classes/roles must be named)
+Now a SWRL rule `r := a ⇒ h` is supported if:
+- `r` only uses OWL Lite constructs (classes/roles must be named)
 - `a` contains at least one class or role atom
 - Every built-in atom `b` in `a` has at most one variable that is computable by it
 - `a` contains no free variables that are not computable
 - The dependency relation of built-ins in `a` is cycle free
-- `b` consists entirely of class and role atoms
-- All variables of `b` are DL-bound or computable in `a`
+- `h` consists entirely of class and role atoms
+- All variables of `h` are DL-bound or computable in `a`
 
 ## Using the SWRL inference engine
 
 Now that everything that may be used is well defined, we can have a look at how to use the SWRL inference engine.
 For this we need to instantiate `SWRLInferenceEngine`, which is tied to an `ObjectConnection` and a rule base.
-To start the inference process simply call `executeSWRLRuleBase()`. The call returns after after no more information can be inferred. 
+To start the inference process simply call `executeSWRLRuleBase()`. The call returns after when no more information can be inferred. 
 ```java
 // Get the connection:
 ObjectConnection connection = anno4j.getObjectRepository().getConnection();
@@ -69,6 +69,8 @@ engine.executeSWRLRuleBase(); // First call to this method!
 ```
 Of course this must be done before a call to `executeSWRLRuleBase()`. Otherwise the orders are already overwritten. Also performance may be slightly worse because now the rules need to be optimized in every round.
 
+## Advanced features
+
 ### Caching
 The inference process first determines candidate solution for a certain prefix of the antecedent by using a SPARQL-query. The results can be cached such that other rules with the same prefix can use the values from the cache and don't need to query them again. So less expensive SPARQL-queries are needed, but the inference process might take some rounds longer (because information produced by rules isn't available until the next round). To disable caching use:
 ```java
@@ -78,11 +80,11 @@ engine.setUseCandidateCache(false);
 ### Conflict resolution strategy
 Per default every rule in the rule base is fired once per round. But you can override this behaviour by providing your own `ConflictResolutionStrategy`.
 ```java
-engine.setConflictResolutionStrategy(new MostSpecificStrategy());
+engine.setConflictResolutionStrategy(new MostSpecificStrategy()); // Now rules with more atoms in their body are preferred
 ```
 In normal use cases you shouldn't need to change the strategy! But if you prioritize certain rules you can adopt it.
 
-## Writing your own Built-ins
+### Writing your own Built-ins
 A lot of the predefined built-in functions are already implemented in `com.github.anno4j.schema.model.swrl.builtin`. But if you need some other built-in you can implement it.
 A buitl-in implementation is a class which inherits `SWRLBuiltin` and has an `@SWRLBuiltinIri`-annotation.
 Additionally it may be possible that the functionality of your built-in can also be expressed as SPARQL FILTER-queries. In this case you can implement `SPARQLSerializable` providing an appropriate SPARQL FILTER expression.
@@ -128,7 +130,7 @@ public class SWRLBEqual extends SWRLBuiltin implements SPARQLSerializable, Compu
         if (getArgument(0) instanceof Variable && !(getArgument(1) instanceof Variable)) { // x is free
             // Add a solution containing the given bindings and the additional binding for x (which is y):
             solutions.add(new Bindings(bindings, (Variable) getArgument(0), y));
-        } else if (getArgument(1) instanceof Variable && !(getArgument(0) instanceof Variable)) {
+        } else if (getArgument(1) instanceof Variable && !(getArgument(0) instanceof Variable)) { // y is free
             solutions.add(new Bindings(bindings, (Variable) getArgument(1), x)); // Add binding for y
         } else {
             throw new UnderDeterminedSolutionException(); // More than one variable was free
